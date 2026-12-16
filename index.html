@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2004 Glam Flip - Makeover Game</title>
+  <style>
+    * { box-sizing: border-box; user-select: none; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: radial-gradient(circle at top, #ff9a9e, #fad0c4, #a18cd1);
+      font-family: 'Courier New', Courier, monospace;
+    }
+
+    /* Flip Phone Outer Shell */
+    .phone {
+      width: 310px;
+      background: linear-gradient(145deg, #e6e9ef, #b8c0cc);
+      border-radius: 36px;
+      padding: 18px 18px 26px;
+      box-shadow: 0 20px 45px rgba(0,0,0,0.35), inset 0 2px 4px #fff;
+      border: 3px solid #8e96a4;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .speaker {
+      width: 54px;
+      height: 6px;
+      background: #4a5058;
+      border-radius: 4px;
+      margin-bottom: 12px;
+    }
+
+    /* LCD Screen */
+    .screen-bezel {
+      width: 260px;
+      background: #22252a;
+      padding: 10px;
+      border-radius: 14px;
+      box-shadow: inset 0 3px 8px #000;
+    }
+
+    .screen {
+      width: 240px;
+      height: 290px;
+      background: #ffe6f2;
+      border: 2px solid #ff66b2;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .status-bar {
+      background: #ff3399;
+      color: #fff;
+      font-size: 11px;
+      font-weight: bold;
+      padding: 3px 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    canvas {
+      display: block;
+      margin: 0 auto;
+      image-rendering: pixelated;
+    }
+
+    .menu-bar {
+      background: #fff0f7;
+      border-top: 2px solid #ff66b2;
+      padding: 6px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: bold;
+      color: #b30059;
+    }
+
+    .category-label {
+      font-size: 11px;
+      color: #660033;
+      text-transform: uppercase;
+    }
+
+    .option-value {
+      font-size: 14px;
+      margin: 2px 0;
+    }
+
+    /* Hinge */
+    .hinge {
+      width: 280px;
+      height: 16px;
+      background: linear-gradient(to bottom, #8e96a4, #d4d9e2, #7a8290);
+      margin: 14px 0;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.25);
+    }
+
+    /* Controls / Keypad */
+    .controls {
+      width: 250px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .soft-keys {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      padding: 0 10px;
+    }
+
+    .btn-soft {
+      width: 68px;
+      height: 26px;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(to bottom, #ffffff, #cfd5df);
+      box-shadow: 0 3px 0 #7a8290;
+      font-family: inherit;
+      font-weight: bold;
+      font-size: 11px;
+      color: #333;
+      cursor: pointer;
+    }
+
+    .btn-soft:active { transform: translateY(2px); box-shadow: 0 1px 0 #7a8290; }
+
+    /* D-Pad */
+    .dpad {
+      width: 116px;
+      height: 116px;
+      background: #cfd5df;
+      border-radius: 50%;
+      position: relative;
+      box-shadow: 0 4px 0 #7a8290, inset 0 2px 4px #fff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .dpad button {
+      position: absolute;
+      background: transparent;
+      border: none;
+      font-weight: bold;
+      color: #444;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .up { top: 6px; left: 50%; transform: translateX(-50%); }
+    .down { bottom: 6px; left: 50%; transform: translateX(-50%); }
+    .left { left: 8px; top: 50%; transform: translateY(-50%); }
+    .right { right: 8px; top: 50%; transform: translateY(-50%); }
+
+    .ok-btn {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #ff66b2, #cc0066);
+      border: 2px solid #fff;
+      color: #fff !important;
+      font-size: 12px !important;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+    }
+
+    .hint {
+      font-size: 11px;
+      color: #4a5058;
+      text-align: center;
+    }
+
+    /* Verdict Modal inside screen */
+    .verdict {
+      position: absolute;
+      inset: 22px 10px 48px;
+      background: rgba(255, 255, 255, 0.95);
+      border: 2px solid #ff3399;
+      border-radius: 8px;
+      padding: 12px;
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      color: #660033;
+    }
+
+    .verdict.show { display: flex; }
+    .verdict h3 { margin: 0 0 6px; font-size: 15px; color: #ff007f; }
+    .verdict p { margin: 4px 0; font-size: 12px; line-height: 1.35; }
+  </style>
+</head>
+<body>
+
+<div class="phone">
+  <div class="speaker"></div>
+  <div class="screen-bezel">
+    <div class="screen">
+      <div class="status-bar">
+        <span>📶 Y2K-NET</span>
+        <span id="theme-display">THEME: MALL</span>
+        <span>🔋100%</span>
+      </div>
+
+      <canvas id="avatarCanvas" width="180" height="190"></canvas>
+
+      <div class="verdict" id="verdictBox">
+        <h3 id="verdictTitle">ICONIC!</h3>
+        <p id="verdictText"></p>
+        <p style="font-size:10px; color:#888; margin-top:8px;">Press OK to keep styling</p>
+      </div>
+
+      <div class="menu-bar">
+        <div class="category-label" id="catLabel">▲ HAIR STYLE ▼</div>
+        <div class="option-value" id="optLabel">◀ Space Buns ▶</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hinge"></div>
+
+  <div class="controls">
+    <div class="soft-keys">
+      <button class="btn-soft" onclick="randomLook()">RANDOM</button>
+      <button class="btn-soft" onclick="rateLook()">RATE</button>
+    </div>
+
+    <div class="dpad">
+      <button class="up" onclick="changeCat(-1)">▲</button>
+      <button class="down" onclick="changeCat(1)">▼</button>
+      <button class="left" onclick="changeOpt(-1)">◀</button>
+      <button class="right" onclick="changeOpt(1)">▶</button>
+      <button class="ok-btn" onclick="rateLook()">OK</button>
+    </div>
+
+    <div class="hint">Use D-Pad or Arrow Keys + Enter</div>
+  </div>
+</div>
+
+<script>
+  const canvas = document.getElementById('avatarCanvas');
+  const ctx = canvas.getContext('2d');
+
+  // Makeover Categories & Options
+  const categories = [
+    {
+      name: "SKIN TONE",
+      options: [
+        { label: "Porcelain", color: "#ffe0bd" },
+        { label: "Warm Honey", color: "#e0ac69" },
+        { label: "Golden Tan", color: "#c68642" },
+        { label: "Rich Espresso", color: "#6b3e26" }
+      ]
+    },
+    {
+      name: "HAIR STYLE",
+      options: [
+        { label: "Space Buns", style: "buns" },
+        { label: "Sleek High Pony", style: "pony" },
+        { label: "Flipped Bob", style: "bob" },
+        { label: "Long Waves", style: "waves" }
+      ]
+    },
+    {
+      name: "HAIR COLOR",
+      options: [
+        { label: "Jet Black", color: "#1c1c1c" },
+        { label: "Bleach Blonde", color: "#fff099" },
+        { label: "Hot Pink", color: "#ff3399" },
+        { label: "Chestnut", color: "#6e352c" }
+      ]
+    },
+    {
+      name: "Y2K TOP",
+      options: [
+        { label: "Butterfly Tube", style: "tube", color: "#ff66cc" },
+        { label: "Velour Track", style: "track", color: "#9933ff" },
+        { label: "Halter Crop", style: "halter", color: "#00cc99" },
+        { label: "Plaid Corset", style: "corset", color: "#ff4d4d" }
+      ]
+    },
+    {
+      name: "ACCESSORY",
+      options: [
+        { label: "Tinted Shades", style: "shades" },
+        { label: "Butterfly Clips", style: "clips" },
+        { label: "Choker + Hoops", style: "choker" },
+        { label: "None", style: "none" }
+      ]
+    },
+    {
+      name: "EVENT THEME",
+      options: [
+        { label: "MALL HANGOUT", tag: "MALL" },
+        { label: "PROM NIGHT", tag: "PROM" },
+        { label: "SKATE PARK", tag: "SKATE" }
+      ]
+    }
+  ];
+
+  // Current selected index for each category
+  let state = [1, 0, 0, 0, 0, 0];
+  let currentCat = 1;
+
+  function drawAvatar() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    const skin = categories[0].options[state[0]].color;
+    const hairStyle = categories[1].options[state[1]].style;
+    const hairColor = categories[2].options[state[2]].color;
+    const top = categories[3].options[state[3]];
+    const acc = categories[4].options[state[4]].style;
+
+    // Back Hair
+    ctx.fillStyle = hairColor;
+    if (hairStyle === "waves") {
+      ctx.fillRect(52, 42, 76, 95);
+    } else if (hairStyle === "bob") {
+      ctx.fillRect(54, 42, 72, 65);
+    } else if (hairStyle === "buns") {
+      ctx.beginPath();
+      ctx.arc(54, 38, 16, 0, Math.PI * 2);
+      ctx.arc(126, 38, 16, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (hairStyle === "pony") {
+      ctx.fillRect(78, 22, 24, 18);
+      ctx.fillRect(102, 28, 18, 60);
+    }
+
+    // Neck & Shoulders
+    ctx.fillStyle = skin;
+    ctx.fillRect(80, 100, 20, 22);
+    ctx.fillRect(56, 118, 68, 72);
+
+    // Head
+    ctx.beginPath();
+    ctx.roundRect(62, 42, 56, 62, 20);
+    ctx.fill();
+
+    // Front Bangs / Hairline
+    ctx.fillStyle = hairColor;
+    ctx.beginPath();
+    ctx.roundRect(60, 36, 60, 22, 12);
+    ctx.fill();
+
+    // Eyes
+    ctx.fillStyle = "#111";
+    ctx.fillRect(74, 68, 6, 8);
+    ctx.fillRect(100, 68, 6, 8);
+    // Eye sparkle
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(75, 69, 2, 2);
+    ctx.fillRect(101, 69, 2, 2);
+
+    // Blush & Glossy Lips
+    ctx.fillStyle = "rgba(255, 105, 180, 0.45)";
+    ctx.fillRect(68, 78, 10, 5);
+    ctx.fillRect(102, 78, 10, 5);
+
+    ctx.fillStyle = "#ff1a75";
+    ctx.fillRect(83, 88, 14, 5);
+
+    // Outfit / Top
+    ctx.fillStyle = top.color;
+    if (top.style === "tube") {
+      ctx.fillRect(56, 130, 68, 60);
+      // Butterfly detail
+      ctx.fillStyle = "#fff";
+      ctx.fillRect(86, 142, 8, 6);
+    } else if (top.style === "track") {
+      ctx.fillRect(52, 118, 76, 72);
+      ctx.fillStyle = "#fff";
+      ctx.fillRect(89, 118, 2, 72); // zipper
+    } else if (top.style === "halter") {
+      ctx.beginPath();
+      ctx.moveTo(80, 115);
+      ctx.lineTo(100, 115);
+      ctx.lineTo(124, 190);
+      ctx.lineTo(56, 190);
+      ctx.fill();
+    } else if (top.style === "corset") {
+      ctx.fillRect(58, 126, 64, 64);
+      ctx.strokeStyle = "#111";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(58, 126, 64, 64);
+    }
+
+    // Accessories
+    if (acc === "shades") {
+      ctx.fillStyle = "rgba(255, 0, 128, 0.75)";
+      ctx.fillRect(68, 65, 18, 11);
+      ctx.fillRect(94, 65, 18, 11);
+      ctx.fillRect(86, 68, 8, 2);
+    } else if (acc === "clips") {
+      ctx.fillStyle = "#00ffff";
+      ctx.fillRect(66, 48, 6, 6);
+      ctx.fillRect(108, 48, 6, 6);
+    } else if (acc === "choker") {
+      ctx.fillStyle = "#111";
+      ctx.fillRect(79, 107, 22, 4);
+      ctx.strokeStyle = "#ffd700";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(58, 84, 6, 0, Math.PI * 2);
+      ctx.arc(122, 84, 6, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+  }
+
+  function updateUI() {
+    const cat = categories[currentCat];
+    const opt = cat.options[state[currentCat]];
+    document.getElementById('catLabel').textContent = `▲ ${cat.name} ▼`;
+    document.getElementById('optLabel').textContent = `◀ ${opt.label} ▶`;
+    document.getElementById('theme-display').textContent = `THEME: ${categories[5].options[state[5]].tag}`;
+    drawAvatar();
+  }
+
+  function changeCat(dir) {
+    hideVerdict();
+    currentCat = (currentCat + dir + categories.length) % categories.length;
+    updateUI();
+  }
+
+  function changeOpt(dir) {
+    hideVerdict();
+    const len = categories[currentCat].options.length;
+    state[currentCat] = (state[currentCat] + dir + len) % len;
+    updateUI();
+  }
+
+  function randomLook() {
+    hideVerdict();
+    state = categories.map(c => Math.floor(Math.random() * c.options.length));
+    updateUI();
+  }
+
+  function rateLook() {
+    const box = document.getElementById('verdictBox');
+    if (box.classList.contains('show')) {
+      hideVerdict();
+      return;
+    }
+
+    const theme = categories[5].options[state[5]].tag;
+    const top = categories[3].options[state[3]].style;
+    const acc = categories[4].options[state[4]].style;
+
+    let score = 75;
+    let comment = "Cute look! Ready to flip your phone shut in style.";
+
+    if (theme === "MALL" && (top === "tube" || top === "track")) {
+      score = 98;
+      comment = "Total Mall Queen! Everyone at the food court is staring.";
+    } else if (theme === "PROM" && (top === "corset" || top === "halter") && acc === "choker") {
+      score = 100;
+      comment = "10/10 Prom Royalty! Monica would approve of this coordination.";
+    } else if (theme === "SKATE" && (top === "track" || acc === "shades")) {
+      score = 95;
+      comment = "Effortlessly cool! Total early-2000s skater icon.";
+    }
+
+    document.getElementById('verdictTitle').textContent = `GLAM SCORE: ${score}%`;
+    document.getElementById('verdictText').textContent = comment;
+    box.classList.add('show');
+  }
+
+  function hideVerdict() {
+    document.getElementById('verdictBox').classList.remove('show');
+  }
+
+  // Keyboard controls
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowUp') changeCat(-1);
+    if (e.key === 'ArrowDown') changeCat(1);
+    if (e.key === 'ArrowLeft') changeOpt(-1);
+    if (e.key === 'ArrowRight') changeOpt(1);
+    if (e.key === 'Enter') rateLook();
+  });
+
+  updateUI();
+</script>
+</body>
+</html>
